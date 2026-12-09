@@ -24,6 +24,30 @@
           "value": "该问题考察一个单向局域可区分正交基在相位及排列意义下唯一的三维子空间中，支撑于该子空间的密度算符是否具有恒定的纠缠形成量。它联系了局域可区分性与纯态分解的优化问题。"
         }
       },
+      "review": {
+        "boundary_cases": "The weight and eigenvalue zero cases have zero contributions. Trace normalization excludes an empty ensemble while rank-deficient densities and all supported rank-one states are valid.",
+        "correspondence": {
+          "conclusion": "The fixed target asks for equality to the formation of the first basis projector for each input satisfying those premises.",
+          "correspondence": "Subtract one from paper indices. Taking the right partial trace of each pure term preserves the entropy of the left partial trace by the Schmidt decomposition. The rank-one boundary follows from mixed-state constancy by convexity and lower semicontinuity.",
+          "definitions": "Eqs. (2)–(3) give the matrix and product vectors. The frozen definitions expand density, complex span, rank-one projector and the finite-ensemble convex roof in bits.",
+          "hypotheses": "The input is a positive semidefinite complex operator of trace one on the 27-dimensional product space and its image is contained in the span of the three fixed states.",
+          "reviewer": "site-review-d3DJi64b8jjV4C54ZtM9o_0dj4jECdc6_G_shjO9g18",
+          "scope": "The authors' question about the fixed subspace is separate from the three distinguishability questions in the outlook. The preprint's 1.52-ebit lower bound supplies context for the comparison.",
+          "source_statement": "Preprint page 3, left column, asks if the EOF of every mixed state whose range is in the Eq. (3) span equals that of the first source basis state."
+        },
+        "dependencies": "The target imports Mathlib for finite sums, complex matrices and submodules, the spectral theorem machinery and logarithms. The pinned TrureTuring result is used in the separate solution.",
+        "domains": "The local factors are complex dimensions 3 and 9. The density and ensemble projectors use 27 by 27 complex matrices. The marginal and entropy use dimension 3 and real entropy in bits.",
+        "evidence": {
+          "audit_sha256": "d80fca1b9d3cf6ebd3a63c6a3965b01648f110c33f1fb82e9e320e9e6f5d1ca2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d41a20f333fb3fef22415423ab7346c1b1e634446f739c197656a06a4554000c"
+        },
+        "nonvacuity": "The three source states are orthonormal. Their normalized equal mixture is an admissible mixed density, and the spectral decomposition gives an ensemble of every admissible density.",
+        "preparer": "site-publication-3538a4d903d940ea4c97e75d68f0f3290bc293bc",
+        "reviewer": "site-review-d3DJi64b8jjV4C54ZtM9o_0dj4jECdc6_G_shjO9g18",
+        "source_sha256": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876",
+        "target_digest": "d24fc1b8e814dc66c7c2059cc18ce00fa3b433900079359e90b0081ca17dafe4"
+      },
       "source": {
         "authors": [
           "Zhiwei Song",
@@ -36,7 +60,7 @@
         "revision": "3538a4d903d940ea4c97e75d68f0f3290bc293bc",
         "sha256": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d24fc1b8e814dc66c7c2059cc18ce00fa3b433900079359e90b0081ca17dafe4"
     }
   }
