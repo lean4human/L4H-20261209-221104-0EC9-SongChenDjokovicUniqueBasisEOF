@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Complex.I gives the stated imaginary unit. All real square roots use positive radicands and every listed denominator is nonzero.",
+      "clause": "source-matrix",
+      "conclusion": "The final branch sets every unlisted entry to zero, as in Eq. (2) and the frozen excerpt.",
+      "definitions": "The twelve assignments, including the complex off-diagonal entries G26, G27 and G67, agree with Eq. (2) entry by entry.",
+      "dependencies": "The definition uses Mathlib matrices, the complex imaginary unit and real square roots coerced to complex scalars.",
+      "hypotheses": "The manuscript uses one-based indices and Lean uses Fin 9, so subtract one in both coordinates.",
+      "nonvacuity": "The first entry is 2/3 and the matrix is fixed explicitly on the full nine-by-nine index set.",
+      "quantifiers": "The fixed matrix has a row and column index, each running over exactly nine possibilities.",
+      "scope_and_credit": "Equation (2) is the construction of Song, Chen and Đoković in the right column of preprint page 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first and last columns become Lean indices 0 and 8. The product coordinate requires no conjugation or transposition.",
+      "clause": "source-vectors-and-span",
+      "conclusion": "The resulting columns are grouped as (1,4,7), (2,5,8) and (3,6,9). Set.range of Psi generates the complex span W.",
+      "definitions": "At product coordinate (a,b), the coefficient is G at row b and column 3(a−1)+k in one-based indexing.",
+      "dependencies": "Psi depends on the fixed matrix G. The span is a Mathlib submodule over the complex field.",
+      "hypotheses": "Both product coordinates index computational bases. The second factor has nine coordinates and all coefficients are complex.",
+      "nonvacuity": "The source identifies these vectors as an orthonormal basis, and the fixed upstream source records their unit norms.",
+      "quantifiers": "There are exactly three choices of k and three qutrit coordinates a for each of them.",
+      "scope_and_credit": "The product vectors and their span come from preprint page 2, Eq. (3) and its following paragraph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Positive semidefiniteness allows zero eigenvalues, and trace one excludes the zero matrix.",
+      "clause": "density-normalization",
+      "conclusion": "The implication applies to normalized density operators when the separate range premise also holds.",
+      "definitions": "The product Fin 3 × Fin 9 has cardinality 27. Mathlib positivity and matrix trace encode the density definition.",
+      "dependencies": "The density conditions use Mathlib matrix order and trace on the same product index type.",
+      "hypotheses": "Positive semidefiniteness and trace one are both premises of the implication for each matrix.",
+      "nonvacuity": "The rank-one density of a source basis vector has unit trace and the archive supplies a trace-one mixed example.",
+      "quantifiers": "The universal binder ranges over all complex matrices on the 27 computational product coordinates.",
+      "scope_and_credit": "The density-operator definition makes the normalization of the states in the authors' page 3 question explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The inclusion permits both proper support and support equal to W. It applies after positivity and trace one.",
+      "clause": "support-condition",
+      "conclusion": "Range inclusion encodes support in W and allows a density supported on any subspace of W.",
+      "definitions": "Matrix.toLin' acts by matrix multiplication, and the range is the image submodule of this linear operator.",
+      "dependencies": "The range premise uses the Mathlib linear map for a matrix and the separately defined spanPsi.",
+      "hypotheses": "The image submodule must be contained in the complex span of all three source vectors.",
+      "nonvacuity": "Rank-one densities of the basis states meet the range condition, as does their normalized equal mixture.",
+      "quantifiers": "The range condition is applied to each density operator under the universal binder.",
+      "scope_and_credit": "The phrase 'whose range is contained in the span' is explicit in the preprint's page 3 left column.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero-weight slots are valid. A zero-slot ensemble cannot have weight sum one, and each weight is at most one by nonnegativity and normalization.",
+      "clause": "ensemble-and-formation",
+      "conclusion": "The equality defining the cost set produces the convex-roof infimum in the frozen formation formula.",
+      "definitions": "An ensemble contains real weights, normalized complex vectors and the operator average. Its cost is the weighted sum of reduced entropies.",
+      "dependencies": "The cost uses the defined rank-one matrix, right partial trace and spectral entropy. The infimum is in the real numbers.",
+      "hypotheses": "The nonnegative weights sum to one, each squared norm is one, and the weighted projector sum equals the input density.",
+      "nonvacuity": "The spectral ensemble exists for every finite-dimensional density by the spectral theorem and gives a finite candidate cost.",
+      "quantifiers": "The infimum ranges over the costs of all finite ensembles of the given density, with an arbitrary finite slot count.",
+      "scope_and_credit": "The definition expands the EOF used in the authors' page 3 question, where they cite Bennett et al. as reference 19.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Real.negMulLog is zero on a zero eigenvalue. The non-Hermitian branch of S is outside the reduced-density domain.",
+      "clause": "partial-trace-and-entropy",
+      "conclusion": "The spectral formula evaluates minus the sum of λ log₂ λ, and tracing out either factor of each pure term gives the same entropy by the Schmidt decomposition.",
+      "definitions": "The projector entries are v(x) times the conjugate of v(y). Summing the two equal right indices traces out B. The real spectral sum is divided by log 2.",
+      "dependencies": "Mathlib supplies conjugation, Hermitian eigenvalues, Real.negMulLog and the natural logarithm.",
+      "hypotheses": "Every unit-vector projector is positive semidefinite, and its reduced matrix is Hermitian positive semidefinite with trace one.",
+      "nonvacuity": "The standard computational basis projectors give reduced densities even when some eigenvalues vanish.",
+      "quantifiers": "For every unit vector in an ensemble the construction takes its rank-one projector and computes its reduced entropy.",
+      "scope_and_credit": "The preprint page 3 uses Tr_A for the reference pure state. The manuscript's Tr_B gives the same nonzero eigenvalues and entropy.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The paper explicitly says mixed state. The supported rank-one boundary follows for a constant mixed-state value by convexity and lower semicontinuity of finite-dimensional EOF.",
+      "clause": "universal-equality",
+      "conclusion": "The target states the proposed exact equality. The fixed TrureTuring result proves the negation of this universally quantified proposition.",
+      "definitions": "Psi 0 corresponds to the paper's Ψ₁ and rankOneDensity gives its normalized projector. Both sides apply the same bit-valued formation function.",
+      "dependencies": "This target combines the fixed source subspace and the finite-ensemble EOF. The upstream module is needed only for the separate disproof.",
+      "hypotheses": "The only density conditions in the target are positive semidefiniteness, unit trace and inclusion of the range in the defined span.",
+      "nonvacuity": "The fixed solution's equal mixture of the three orthonormal source projectors is a mixed supported density and witnesses failure in the paper's stated domain.",
+      "quantifiers": "The question uses one universal quantifier over densities with support in W and compares each one to the same fixed reference.",
+      "scope_and_credit": "Song, Chen and Đoković pose the equality after the 1.52-ebit bound on preprint page 3. TrureTuring contributors supply the later formal disproof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d41a20f333fb3fef22415423ab7346c1b1e634446f739c197656a06a4554000c",
+  "repository": "lean4human/L4H-20261209-221104-0EC9-SongChenDjokovicUniqueBasisEOF",
+  "reviewer_operation": "site-review-d3DJi64b8jjV4C54ZtM9o_0dj4jECdc6_G_shjO9g18",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README and Target cover the twelve matrix entries, all stated zero entries, the three indexed tensor vectors, their complex span, density normalization and support, the finite ensemble and entropy definitions, and the universal equality with the first projector. Preprint page 3 names mixed states. At any supported pure projector P, mixing P with a fixed supported mixed density gives mixed densities converging to P. If their EOF has a common value c, convexity gives c ≤ EOF(P) and lower semicontinuity gives EOF(P) ≤ c. For finite-dimensional EOF, lower semicontinuity follows by representing the pair of a density and a pure-ensemble cost in the compact convex hull of the graph of pure-state entropy. Carathéodory's theorem bounds the number of slots needed to represent each such pair. Tracing out either subsystem of a pure term gives the same nonzero marginal spectrum, so the manuscript preserves the preprint's reference entropy. The frozen equality retains the direction of the source question, and the separately registered negative answer uses a mixed density in the original domain.",
+  "source_digest": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876",
+  "target_id": "proposition"
+}

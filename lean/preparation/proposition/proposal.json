@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The nonzero entries of $G$ in one-based indexing are\n$$\n\\begin{aligned}\nG_{11}&=\\tfrac23,&G_{22}&=\\tfrac1{\\sqrt3},&\nG_{26}&=\\tfrac{i}{3\\sqrt3},&G_{27}&=\\tfrac2{3\\sqrt3},\\\\\nG_{33}&=\\tfrac{\\sqrt2}{3},&G_{44}&=\\tfrac1{\\sqrt3},&\nG_{55}&=\\tfrac{\\sqrt2}{3},&G_{66}&=\\tfrac{\\sqrt{11}}{3\\sqrt3},\\\\\nG_{67}&=\\tfrac{3+2i}{3\\sqrt{33}},&G_{77}&=\\tfrac1{\\sqrt{33}},&\nG_{88}&=\\tfrac23,&G_{99}&=\\tfrac1{\\sqrt3}.\n\\end{aligned}\n$$\nAll other entries vanish and $i=\\sqrt{-1}$.",
+      "id": "source-matrix",
+      "lean_fragment": "noncomputable def SongChenDjokovic.G : Matrix (Fin 9) (Fin 9) ℂ := fun i j =>\n  if i = 0 ∧ j = 0 then 2 / 3\n  else if i = 1 ∧ j = 1 then 1 / Real.sqrt 3\n  else if i = 1 ∧ j = 5 then Complex.I / (3 * Real.sqrt 3)\n  else if i = 1 ∧ j = 6 then 2 / (3 * Real.sqrt 3)\n  else if i = 2 ∧ j = 2 then Real.sqrt 2 / 3\n  else if i = 3 ∧ j = 3 then 1 / Real.sqrt 3\n  else if i = 4 ∧ j = 4 then Real.sqrt 2 / 3\n  else if i = 5 ∧ j = 5 then Real.sqrt 11 / (3 * Real.sqrt 3)\n  else if i = 5 ∧ j = 6 then (3 + 2 * Complex.I) / (3 * Real.sqrt 33)\n  else if i = 6 ∧ j = 6 then 1 / Real.sqrt 33\n  else if i = 7 ∧ j = 7 then 2 / 3\n  else if i = 8 ∧ j = 8 then 1 / Real.sqrt 3\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $G$ be the $9\\times9$ complex matrix specified below and let $r_j$ be its $j$th column. In $\\mathbb C^3\\otimes\\mathbb C^9$, set\n$$\n\\Psi_k=\\sum_{a=1}^3 |a\\rangle\\otimes r_{3(a-1)+k}\\quad(k=1,2,3),\\qquad\nW=\\operatorname{span}_{\\mathbb C}\\{\\Psi_1,\\Psi_2,\\Psi_3\\}.\n$$",
+      "id": "source-vectors-and-span",
+      "lean_fragment": "noncomputable def SongChenDjokovic.Psi (k : Fin 3) : Fin 3 × Fin 9 → ℂ :=\n  fun ab => SongChenDjokovic.G ab.2 ⟨3 * ab.1.val + k.val, by omega⟩\n\nnoncomputable def SongChenDjokovic.spanPsi : Submodule ℂ (Fin 3 × Fin 9 → ℂ) :=\n  Submodule.span ℂ (Set.range SongChenDjokovic.Psi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A density operator is a positive semidefinite $27\\times27$ matrix of trace one.",
+      "id": "density-normalization",
+      "lean_fragment": "  ∀ ρ : Matrix (Fin 3 × Fin 9) (Fin 3 × Fin 9) ℂ, ρ.PosSemidef → ρ.trace = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that every density operator $\\rho$ whose range is contained in $W$ satisfies",
+      "id": "support-condition",
+      "lean_fragment": "    LinearMap.range (Matrix.toLin' ρ) ≤ SongChenDjokovic.spanPsi →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The infimum defining entanglement of formation is over all finite ensembles of unit vectors $v_j\\in\\mathbb C^3\\otimes\\mathbb C^9$ with $p_j\\ge0$ and $\\sum_j p_j=1$.\n$$\nE_F(\\rho)=\\inf_{\\rho=\\sum_j p_j|v_j\\rangle\\langle v_j|}\n\\sum_j p_j S_2(\\operatorname{Tr}_B|v_j\\rangle\\langle v_j|),\n\\qquad S_2(\\sigma)=-\\operatorname{Tr}(\\sigma\\log_2\\sigma).\n$$",
+      "id": "ensemble-and-formation",
+      "lean_fragment": "structure SongChenDjokovic.Ensemble {p q : ℕ}\n    (ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ) where\n  N : ℕ\n  weight : Fin N → ℝ\n  nonneg : ∀ i, 0 ≤ weight i\n  le_one : ∀ i, weight i ≤ 1\n  total : ∑ i, weight i = 1\n  psi : Fin N → (Fin p × Fin q → ℂ)\n  unit : ∀ i, ∑ x, ‖psi i x‖ ^ 2 = 1\n  average : ∑ i, (weight i : ℂ) • SongChenDjokovic.rankOneDensity (psi i) = ρ\n\nnoncomputable def SongChenDjokovic.ensembleCost {p q : ℕ}\n    {ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ}\n    (e : SongChenDjokovic.Ensemble ρ) : ℝ :=\n  ∑ i, e.weight i *\n    SongChenDjokovic.S (SongChenDjokovic.partialTraceRight\n      (SongChenDjokovic.rankOneDensity (e.psi i)))\n\n/-- Entanglement of formation, the infimum of the average pure-state entropy. -/\nnoncomputable def SongChenDjokovic.E_F {p q : ℕ}\n    (ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ) : ℝ :=\n  sInf {t | ∃ e : SongChenDjokovic.Ensemble ρ, t = SongChenDjokovic.ensembleCost e}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "E_F(\\rho)=\\inf_{\\rho=\\sum_j p_j|v_j\\rangle\\langle v_j|}\n\\sum_j p_j S_2(\\operatorname{Tr}_B|v_j\\rangle\\langle v_j|),\n\\qquad S_2(\\sigma)=-\\operatorname{Tr}(\\sigma\\log_2\\sigma).\n$$\nThe partial trace is over the nine-dimensional subsystem $B$. In the spectral entropy, eigenvalues of zero contribute $0$.",
+      "id": "partial-trace-and-entropy",
+      "lean_fragment": "noncomputable def SongChenDjokovic.rankOneDensity {n : Type*} [Fintype n]\n    (v : n → ℂ) : Matrix n n ℂ :=\n  vecMulVec v (star v)\n\nnoncomputable def SongChenDjokovic.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def SongChenDjokovic.spectralEntropy {n : Type*} [Fintype n] [DecidableEq n]\n    {rho : Matrix n n ℂ} (h : rho.IsHermitian) : ℝ :=\n  ∑ i, Real.negMulLog (h.eigenvalues i)\n\n/-- Von Neumann entropy in bits, evaluated on the reduced density operator. -/\nnoncomputable def SongChenDjokovic.S {p : ℕ} (τ : Matrix (Fin p) (Fin p) ℂ) : ℝ :=\n  if hτ : τ.IsHermitian then\n    SongChenDjokovic.spectralEntropy hτ / Real.log 2\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that every density operator $\\rho$ whose range is contained in $W$ satisfies\n$$\nE_F(\\rho)=E_F(|\\Psi_1\\rangle\\langle\\Psi_1|)?\n$$\nHere $E_F$ is the entanglement of formation in bits.",
+      "id": "universal-equality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ ρ : Matrix (Fin 3 × Fin 9) (Fin 3 × Fin 9) ℂ, ρ.PosSemidef → ρ.trace = 1 →\n    LinearMap.range (Matrix.toLin' ρ) ≤ SongChenDjokovic.spanPsi →\n    SongChenDjokovic.E_F ρ =\n      SongChenDjokovic.E_F (SongChenDjokovic.rankOneDensity (SongChenDjokovic.Psi 0))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3538a4d903d940ea4c97e75d68f0f3290bc293bc",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target fixes the three source vectors and asks for the exact common value of formation as a universal equality with the first basis state's value. It makes the finite-ensemble definition and the supported density domain explicit.",
+      "credit": "Zhiwei Song, Lin Chen and Dragomir Ž. Đoković asked the question in arXiv:2307.01980v3, page 3, following the definitions on page 2. The later refutation is a fixed TrureTuring contribution.",
+      "motivation": "The authors construct a subspace with a unique one-way locally distinguishable orthonormal basis. They then ask whether all supported mixed states share the first basis state's entanglement of formation.",
+      "statement": "Let $G$ be the $9\\times9$ complex matrix specified below and let $r_j$ be its $j$th column. In $\\mathbb C^3\\otimes\\mathbb C^9$, set\n$$\n\\Psi_k=\\sum_{a=1}^3 |a\\rangle\\otimes r_{3(a-1)+k}\\quad(k=1,2,3),\\qquad\nW=\\operatorname{span}_{\\mathbb C}\\{\\Psi_1,\\Psi_2,\\Psi_3\\}.\n$$\nIs it true that every density operator $\\rho$ whose range is contained in $W$ satisfies\n$$\nE_F(\\rho)=E_F(|\\Psi_1\\rangle\\langle\\Psi_1|)?\n$$\nHere $E_F$ is the entanglement of formation in bits.",
+      "title": "Song–Chen–Đoković’s question on constant entanglement of formation in the unique-basis subspace"
+    },
+    "zh": {
+      "contribution": "冻结目标固定论文给出的三个向量，以第一个基态的纠缠形成量为参照写出精确的全称等式，并明确密度算符的支撑条件与有限纯态系综的下确界。",
+      "credit": "问题由 Zhiwei Song、Lin Chen 和 Dragomir Ž. Đoković 在 arXiv:2307.01980v3 第 3 页提出，三个向量见第 2 页式 (2)–(3)。后续形式化否证归于 TrureTuring 贡献者。",
+      "motivation": "作者构造了一个在相位与排列意义下具有唯一单向局域可区分正交基的三维子空间，进而问支撑于该空间的混合态是否都和第一个基态具有相同的纠缠形成量。",
+      "statement": "设 $G$ 为下文给定的 $9\\times9$ 复矩阵，$r_j$ 为其第 $j$ 列。在 $\\mathbb C^3\\otimes\\mathbb C^9$ 中令\n$$\n\\Psi_k=\\sum_{a=1}^3 |a\\rangle\\otimes r_{3(a-1)+k}\\quad(k=1,2,3),\\qquad\nW=\\operatorname{span}_{\\mathbb C}\\{\\Psi_1,\\Psi_2,\\Psi_3\\}.\n$$\n是否对每个值域包含于 $W$ 的密度算符 $\\rho$ 都有\n$$\nE_F(\\rho)=E_F(|\\Psi_1\\rangle\\langle\\Psi_1|)?\n$$\n其中 $E_F$ 表示以比特为单位的纠缠形成量。",
+      "title": "Song–Chen–Đoković 关于唯一可区分基子空间的纠缠形成量恒等问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-221104-0EC9-SongChenDjokovicUniqueBasisEOF",
+  "review_scope": {
+    "boundary_cases": "The weight and eigenvalue zero cases have zero contributions. Trace normalization excludes an empty ensemble while rank-deficient densities and all supported rank-one states are valid.",
+    "correspondence": {
+      "conclusion": "The fixed target asks for equality to the formation of the first basis projector for each input satisfying those premises.",
+      "correspondence": "Subtract one from paper indices. Taking the right partial trace of each pure term preserves the entropy of the left partial trace by the Schmidt decomposition. The rank-one boundary follows from mixed-state constancy by convexity and lower semicontinuity.",
+      "definitions": "Eqs. (2)–(3) give the matrix and product vectors. The frozen definitions expand density, complex span, rank-one projector and the finite-ensemble convex roof in bits.",
+      "hypotheses": "The input is a positive semidefinite complex operator of trace one on the 27-dimensional product space and its image is contained in the span of the three fixed states.",
+      "reviewer": "site-review-d3DJi64b8jjV4C54ZtM9o_0dj4jECdc6_G_shjO9g18",
+      "scope": "The authors' question about the fixed subspace is separate from the three distinguishability questions in the outlook. The preprint's 1.52-ebit lower bound supplies context for the comparison.",
+      "source_statement": "Preprint page 3, left column, asks if the EOF of every mixed state whose range is in the Eq. (3) span equals that of the first source basis state."
+    },
+    "dependencies": "The target imports Mathlib for finite sums, complex matrices and submodules, the spectral theorem machinery and logarithms. The pinned TrureTuring result is used in the separate solution.",
+    "domains": "The local factors are complex dimensions 3 and 9. The density and ensemble projectors use 27 by 27 complex matrices. The marginal and entropy use dimension 3 and real entropy in bits.",
+    "nonvacuity": "The three source states are orthonormal. Their normalized equal mixture is an admissible mixed density, and the spectral decomposition gives an ensemble of every admissible density.",
+    "preparer": "site-publication-3538a4d903d940ea4c97e75d68f0f3290bc293bc",
+    "reviewer": "site-review-d3DJi64b8jjV4C54ZtM9o_0dj4jECdc6_G_shjO9g18",
+    "source_sha256": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876",
+    "target_digest": "d24fc1b8e814dc66c7c2059cc18ce00fa3b433900079359e90b0081ca17dafe4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Zhiwei Song",
+      "Lin Chen",
+      "Dragomir Ž. Đoković"
+    ],
+    "locator": "Printed and PDF p. 3, left column, paragraph beginning “It is straightforward to see”; question following the 1.52-ebit bound. The three vectors are defined on p. 2, Eqs. (2)–(3).",
+    "path": "README.md",
+    "prior_credit": "Song, Chen and Đoković posed the equality on p. 3 of arXiv:2307.01980v3. The TrureTuring contributors subsequently formalized a refutation in D5.S3.Quantum.Entanglement.GraphDensity.UniqueBasisFormationRefutation.result at commit 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5, using an explicit mixed density operator supported in the specified span and a finite ensemble whose cost is strictly below the formation of the first pure state.",
+    "revision": "3538a4d903d940ea4c97e75d68f0f3290bc293bc",
+    "sha256": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876"
+  },
+  "source_digest": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876",
+  "sources": {
+    "README.md": {
+      "sha256": "02a64d429e42aa92c88be0b65885a853f7542dbe24119c7987215c6d3ba87876"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder MatrixOrder\nopen Matrix\n\n/-- Equation (2) of arXiv:2307.01980v3, in zero-based coordinates. -/\nnoncomputable def SongChenDjokovic.G : Matrix (Fin 9) (Fin 9) ℂ := fun i j =>\n  if i = 0 ∧ j = 0 then 2 / 3\n  else if i = 1 ∧ j = 1 then 1 / Real.sqrt 3\n  else if i = 1 ∧ j = 5 then Complex.I / (3 * Real.sqrt 3)\n  else if i = 1 ∧ j = 6 then 2 / (3 * Real.sqrt 3)\n  else if i = 2 ∧ j = 2 then Real.sqrt 2 / 3\n  else if i = 3 ∧ j = 3 then 1 / Real.sqrt 3\n  else if i = 4 ∧ j = 4 then Real.sqrt 2 / 3\n  else if i = 5 ∧ j = 5 then Real.sqrt 11 / (3 * Real.sqrt 3)\n  else if i = 5 ∧ j = 6 then (3 + 2 * Complex.I) / (3 * Real.sqrt 33)\n  else if i = 6 ∧ j = 6 then 1 / Real.sqrt 33\n  else if i = 7 ∧ j = 7 then 2 / 3\n  else if i = 8 ∧ j = 8 then 1 / Real.sqrt 3\n  else 0\n\n/-- Equation (3): the three vectors in the qutrit–nine-level system. -/\nnoncomputable def SongChenDjokovic.Psi (k : Fin 3) : Fin 3 × Fin 9 → ℂ :=\n  fun ab => SongChenDjokovic.G ab.2 ⟨3 * ab.1.val + k.val, by omega⟩\n\nnoncomputable def SongChenDjokovic.spanPsi : Submodule ℂ (Fin 3 × Fin 9 → ℂ) :=\n  Submodule.span ℂ (Set.range SongChenDjokovic.Psi)\n\nnoncomputable def SongChenDjokovic.rankOneDensity {n : Type*} [Fintype n]\n    (v : n → ℂ) : Matrix n n ℂ :=\n  vecMulVec v (star v)\n\nnoncomputable def SongChenDjokovic.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def SongChenDjokovic.spectralEntropy {n : Type*} [Fintype n] [DecidableEq n]\n    {rho : Matrix n n ℂ} (h : rho.IsHermitian) : ℝ :=\n  ∑ i, Real.negMulLog (h.eigenvalues i)\n\n/-- Von Neumann entropy in bits, evaluated on the reduced density operator. -/\nnoncomputable def SongChenDjokovic.S {p : ℕ} (τ : Matrix (Fin p) (Fin p) ℂ) : ℝ :=\n  if hτ : τ.IsHermitian then\n    SongChenDjokovic.spectralEntropy hτ / Real.log 2\n  else 0\n\n/-- Finite normalized pure-state ensembles of a bipartite density operator. -/\nstructure SongChenDjokovic.Ensemble {p q : ℕ}\n    (ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ) where\n  N : ℕ\n  weight : Fin N → ℝ\n  nonneg : ∀ i, 0 ≤ weight i\n  le_one : ∀ i, weight i ≤ 1\n  total : ∑ i, weight i = 1\n  psi : Fin N → (Fin p × Fin q → ℂ)\n  unit : ∀ i, ∑ x, ‖psi i x‖ ^ 2 = 1\n  average : ∑ i, (weight i : ℂ) • SongChenDjokovic.rankOneDensity (psi i) = ρ\n\nnoncomputable def SongChenDjokovic.ensembleCost {p q : ℕ}\n    {ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ}\n    (e : SongChenDjokovic.Ensemble ρ) : ℝ :=\n  ∑ i, e.weight i *\n    SongChenDjokovic.S (SongChenDjokovic.partialTraceRight\n      (SongChenDjokovic.rankOneDensity (e.psi i)))\n\n/-- Entanglement of formation, the infimum of the average pure-state entropy. -/\nnoncomputable def SongChenDjokovic.E_F {p q : ℕ}\n    (ρ : Matrix (Fin p × Fin q) (Fin p × Fin q) ℂ) : ℝ :=\n  sInf {t | ∃ e : SongChenDjokovic.Ensemble ρ, t = SongChenDjokovic.ensembleCost e}\n\n/-- The equality asked about on p. 3 of arXiv:2307.01980v3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ ρ : Matrix (Fin 3 × Fin 9) (Fin 3 × Fin 9) ℂ, ρ.PosSemidef → ρ.trace = 1 →\n    LinearMap.range (Matrix.toLin' ρ) ≤ SongChenDjokovic.spanPsi →\n    SongChenDjokovic.E_F ρ =\n      SongChenDjokovic.E_F (SongChenDjokovic.rankOneDensity (SongChenDjokovic.Psi 0))\n",
+    "state": "preparing",
+    "target_digest": "d24fc1b8e814dc66c7c2059cc18ce00fa3b433900079359e90b0081ca17dafe4"
+  },
+  "target_id": "proposition"
+}
