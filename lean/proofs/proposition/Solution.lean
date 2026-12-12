@@ -46,5 +46,15 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro h
   apply UniqueBasisFormationRefutation.result
   intro ρ hp ht hr
-  have hEq := h ρ hp ht hr
-  simpa only [songChenDjokovicFormation_eq] using hEq
+  have hReference :
+      SongChenDjokovic.rankOneDensity (SongChenDjokovic.Psi 0) =
+        D5.S3.Quantum.PureState.PureStateHandshake.rankOneDensity
+          (UniqueBasisFormationRefutation.Psi 0) := rfl
+  calc
+    FormationBounds.E_F ρ = SongChenDjokovic.E_F ρ :=
+      (songChenDjokovicFormation_eq ρ).symm
+    _ = SongChenDjokovic.E_F (SongChenDjokovic.rankOneDensity (SongChenDjokovic.Psi 0)) :=
+      h ρ hp ht hr
+    _ = FormationBounds.E_F (SongChenDjokovic.rankOneDensity (SongChenDjokovic.Psi 0)) :=
+      songChenDjokovicFormation_eq _
+    _ = _ := congrArg FormationBounds.E_F hReference
